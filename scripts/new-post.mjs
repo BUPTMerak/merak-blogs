@@ -14,6 +14,7 @@ function slugify(input) {
 const args = process.argv.slice(2);
 let title = "";
 let customSlug = "";
+let author = "Merak";
 let publish = false;
 let skipPush = false;
 
@@ -21,6 +22,8 @@ for (let i = 0; i < args.length; i++) {
   const arg = args[i];
   if (arg === "--slug" && args[i + 1]) {
     customSlug = args[++i];
+  } else if (arg === "--author" && args[i + 1]) {
+    author = args[++i];
   } else if (arg === "--publish") {
     publish = true;
   } else if (arg === "--skip-push") {
@@ -31,7 +34,9 @@ for (let i = 0; i < args.length; i++) {
 }
 
 if (!title) {
-  console.error('Usage: pnpm new "Post Title" [--slug custom-url-slug] [--publish] [--skip-push]');
+  console.error(
+    'Usage: pnpm new "Post Title" [--slug custom-url-slug] [--author "Name"] [--publish] [--skip-push]',
+  );
   process.exit(1);
 }
 
@@ -53,9 +58,11 @@ if (existsSync(postFile)) {
 mkdirSync(postDir, { recursive: true });
 
 const safeTitle = title.replace(/"/g, '\\"');
+const safeAuthor = author.replace(/"/g, '\\"');
 const template = `---
 title: "${safeTitle}"
 description: ""
+author: "${safeAuthor}"
 pubDate: ${today}
 slug: "${slug}"
 tags: ["notes"]

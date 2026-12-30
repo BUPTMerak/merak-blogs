@@ -1,6 +1,7 @@
 ---
 title: "Hello, World!"
 description: "Welcome to Merak Blog."
+author: "Merak"
 pubDate: 2026-12-30
 slug: "hello-world"
 tags: ["hello"]

@@ -12,13 +12,11 @@ const tags = await getAllTags();
   title={SITE.blog.title}
   description={SITE.blog.description}
   windowTitle={SITE.blog.windowTitle}
-  breadcrumbs={[{ label: "C:", href: SITE.homeUrl }, { label: "BLOG" }]}
+  breadcrumbs={[{ label: "C:\\BLOG" }]}
   activeNav="posts"
-  closeHref={SITE.homeUrl}
-  closeLabel="Return to CRT homepage"
   statusText={`${posts.length} post(s) in C:\\BLOG`}
 >
-  <section class="mb-6 border-b border-[var(--win-doc-border)] pb-5">
+  <section class="mb-6 border-b border-[var(--win-doc-border)] pb-4">
     <div class="mb-2 flex items-center gap-2 text-xs">
       <span class="font-bold text-[var(--win-accent-yellow)]">C:\BLOG&gt;</span>
       <span class="text-[var(--win-doc-muted)]">dir /o-d</span>
@@ -29,12 +27,6 @@ const tags = await getAllTags();
     >
       {SITE.blog.title}
     </h1>
-    <p
-      class="mt-2 mb-0 max-w-[64ch] text-[15.5px] leading-relaxed text-[var(--win-doc-muted)]"
-      style="font-family: var(--font-blog-sans);"
-    >
-      {SITE.blog.description}
-    </p>
   </section>
 
   <!-- Win 3.1 Filter & View Toolbar -->
@@ -49,7 +41,7 @@ const tags = await getAllTags();
           id="blog-search"
           type="search"
           data-blog-search
-          placeholder="Filter by title, topic, or tag... (press /)"
+          placeholder="Filter by title, author, topic, or tag... (press /)"
           autocomplete="off"
           class="win31-pane-inset w-full bg-[var(--win-doc-bg)] px-2.5 py-1.5 text-[13px] text-[var(--win-doc-text)] placeholder:text-[var(--win-doc-muted)] focus:outline-1 focus:outline-dotted focus:outline-[var(--win-text)]"
         />

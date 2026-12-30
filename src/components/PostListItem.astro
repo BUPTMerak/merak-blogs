@@ -6,11 +6,11 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, description, pubDate, tags, pinned, draft } = post.data;
+const { title, description, author, pubDate, tags, pinned, draft } = post.data;
 const slug = getPostSlug(post);
 const { minutes } = estimateReadingTime(post.body);
 const dateStr = formatDate(pubDate);
-const searchText = `${title} ${description} ${tags.join(" ")}`.toLowerCase();
+const searchText = `${title} ${description} ${author ?? ""} ${tags.join(" ")}`.toLowerCase();
 ---
 
 <article
@@ -32,6 +32,14 @@ const searchText = `${title} ${description} ${tags.join(" ")}`.toLowerCase();
       </time>
       <span aria-hidden="true" class="opacity-45 md:hidden">·</span>
       <span>{minutes} min read</span>
+      {
+        author && (
+          <>
+            <span aria-hidden="true" class="opacity-45 md:hidden">·</span>
+            <span class="truncate text-[var(--win-doc-text)]">By {author}</span>
+          </>
+        )
+      }
       {
         pinned && (
           <span class="win31-pane-inset bg-[var(--win-surface)] px-1.5 py-[1px] text-[11px] font-bold text-[var(--win-text)]">

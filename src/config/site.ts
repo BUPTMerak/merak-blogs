@@ -5,8 +5,7 @@ export const SITE = {
   blog: {
     title: "Merak Blog",
     windowTitle: "C:\\MERAK\\BLOG.EXE",
-    description:
-      "Notes on web interfaces, graphics programming, and retro-inspired craft — presented in a clean, distraction-free Win 3.1 reading window.",
+    description: "Articles and notes by Merak.",
     rssLanguage: "zh-CN",
     rsscatNamespace: "https://rsscat.buptmerak.cn/ns",
   },

@@ -23,14 +23,11 @@ const { tag, posts } = Astro.props;
   description={`Articles tagged with #${tag} on ${SITE.blog.title}.`}
   windowTitle={`C:\\MERAK\\BLOG\\TAGS\\${tag.toUpperCase()}`}
   breadcrumbs={[
-    { label: "C:", href: SITE.homeUrl },
-    { label: "BLOG", href: "/" },
+    { label: "C:\\BLOG", href: "/" },
     { label: "TAGS", href: "/tags" },
     { label: `#${tag}` },
   ]}
   activeNav="tags"
-  closeHref="/tags"
-  closeLabel="Return to all tags"
   statusText={`${posts.length} post(s) tagged #${tag}`}
 >
   <section class="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-[var(--win-doc-border)] pb-5">

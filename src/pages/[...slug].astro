@@ -24,7 +24,7 @@ export async function getStaticPaths() {
 
 const { post, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, description, pubDate, updatedDate, tags, draft } = post.data;
+const { title, description, author, pubDate, updatedDate, tags, draft } = post.data;
 const { minutes, words } = estimateReadingTime(post.body);
 const dosName = slugToDosName(getPostSlug(post));
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
@@ -34,16 +34,14 @@ const hasToc = tocHeadings.length >= 2;
 <BlogLayout
   title={`${title} — ${SITE.blog.title}`}
   description={description}
+  author={author}
   windowTitle={`C:\\MERAK\\BLOG\\${dosName}`}
   breadcrumbs={[
-    { label: "C:", href: SITE.homeUrl },
-    { label: "BLOG", href: "/" },
+    { label: "C:\\BLOG", href: "/" },
     { label: dosName },
   ]}
   activeNav="posts"
-  closeHref="/"
-  closeLabel="Close article and return to post list"
-  statusText={`${minutes} min read · ${words} words`}
+  statusText={author ? `By ${author} · ${minutes} min read · ${words} words` : `${minutes} min read · ${words} words`}
   showProgress={true}
   hasAside={hasToc}
 >
@@ -67,6 +65,16 @@ const hasToc = tocHeadings.length >= 2;
         }
         <span aria-hidden="true" class="opacity-45">·</span>
         <span>{minutes} min read</span>
+        {
+          author && (
+            <>
+              <span aria-hidden="true" class="opacity-45">·</span>
+              <span>
+                By <strong class="font-bold text-[var(--win-doc-heading)]">{author}</strong>
+              </span>
+            </>
+          )
+        }
         {
           draft && (
             <span class="win31-pane-inset bg-[var(--win-accent-yellow)] px-1.5 py-[1px] text-[11px] font-bold text-white">
@@ -141,10 +149,7 @@ const hasToc = tocHeadings.length >= 2;
       <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
         <a href="/" class="win31-btn no-underline">
           <span aria-hidden="true">←</span>
-          <span>Back to C:\BLOG</span>
-        </a>
-        <a href={SITE.homeUrl} class="win31-btn no-underline">
-          <span>Return to CRT Desktop</span>
+          <span>Back to Home</span>
         </a>
       </div>
 

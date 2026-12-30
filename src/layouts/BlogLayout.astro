@@ -13,6 +13,7 @@ interface Breadcrumb {
 interface Props {
   title: string;
   description?: string;
+  author?: string;
   windowTitle: string;
   breadcrumbs: Breadcrumb[];
   activeNav: "posts" | "tags";
@@ -26,11 +27,12 @@ interface Props {
 const {
   title,
   description = SITE.blog.description,
+  author,
   windowTitle,
   breadcrumbs,
   activeNav,
   closeHref = SITE.homeUrl,
-  closeLabel = "Return to CRT homepage",
+  closeLabel = "Close blog and return to main site",
   statusText = "Ready",
   showProgress = false,
   hasAside = false,
@@ -42,6 +44,7 @@ const icp = import.meta.env.PUBLIC_ICP;
 <Layout
   title={title}
   description={description}
+  author={author}
   bodyClass="win31-blog-root m-0 h-dvh w-full overflow-hidden bg-[var(--win-page-bg)] text-[var(--win-text)] antialiased"
 >
   <div
@@ -83,16 +86,14 @@ const icp = import.meta.env.PUBLIC_ICP;
           class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--win-bevel-dark)] bg-[var(--win-surface)] px-2 py-1.5"
         >
           <div class="flex flex-wrap items-center gap-1">
-            <a href={SITE.homeUrl} class="win31-btn no-underline" title="Back to CRT terminal desktop">
-              <span aria-hidden="true">←</span>
-              <span>Home</span>
-            </a>
             <a
               href="/"
               class:list={["win31-btn no-underline", activeNav === "posts" && "is-active"]}
               aria-current={activeNav === "posts" ? "page" : undefined}
+              title="Back to blog home"
             >
-              <span>Posts</span>
+              <span aria-hidden="true">←</span>
+              <span>Home</span>
             </a>
             <a
               href="/tags"

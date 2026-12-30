@@ -11,13 +11,10 @@ const [tags, posts] = await Promise.all([getAllTags(), getPublishedPosts()]);
   description="Browse all topics and tags in the Merak Blog."
   windowTitle="C:\MERAK\BLOG\TAGS.EXE"
   breadcrumbs={[
-    { label: "C:", href: SITE.homeUrl },
-    { label: "BLOG", href: "/" },
+    { label: "C:\\BLOG", href: "/" },
     { label: "TAGS" },
   ]}
   activeNav="tags"
-  closeHref="/"
-  closeLabel="Return to blog index"
   statusText={`${tags.length} tag(s) across ${posts.length} post(s)`}
 >
   <section class="mb-6 border-b border-[var(--win-doc-border)] pb-5">

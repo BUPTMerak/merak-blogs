@@ -21,6 +21,9 @@ export const GET: APIRoute = async ({ site, url }) => {
       const itemOpenTag = post.data["skip-push"]
         ? '    <item rsscat:skip-push="true">'
         : "    <item>";
+      const authorXml = post.data.author?.trim()
+        ? `\n      <author>${escapeXml(post.data.author.trim())}</author>`
+        : "";
       const categories = post.data.tags
         .map((tag) => `\n      <category>${escapeXml(tag)}</category>`)
         .join("");
@@ -29,7 +32,7 @@ export const GET: APIRoute = async ({ site, url }) => {
       <title>${escapeXml(post.data.title)}</title>
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
-      <pubDate>${post.data.pubDate.toUTCString()}</pubDate>
+      <pubDate>${post.data.pubDate.toUTCString()}</pubDate>${authorXml}
       <description>${escapeXml(post.data.description)}</description>${categories}
     </item>`;
     })

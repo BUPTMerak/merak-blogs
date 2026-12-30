@@ -21,6 +21,7 @@ pnpm dev
 ---
 title: "Post Title"
 description: "One-line summary"
+author: "Merak"           # optional author name shown in list, article header & RSS
 pubDate: 2026-12-30
 updatedDate: 2026-12-31   # optional
 slug: "my-post"           # optional custom URL path (/my-post)
