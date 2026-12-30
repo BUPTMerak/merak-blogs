@@ -112,6 +112,19 @@ const icp = import.meta.env.PUBLIC_ICP;
           </div>
 
           <div class="flex items-center gap-1">
+            {
+              hasAside && (
+                <button
+                  type="button"
+                  data-outline-toggle
+                  aria-pressed="false"
+                  class="win31-btn blog-outline-toggle"
+                  title="Toggle floating OUTLINE.TXT panel"
+                >
+                  <span>Outline</span>
+                </button>
+              )
+            }
             <button
               type="button"
               data-font-toggle
@@ -164,14 +177,23 @@ const icp = import.meta.env.PUBLIC_ICP;
           </ol>
         </div>
 
-        <!-- Scrollable Document Reading Surface -->
-        <main
-          data-win-scroll
-          tabindex="-1"
-          class="win31-pane-inset min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth bg-[var(--win-doc-bg)] px-5 py-6 focus:outline-none sm:px-8 sm:py-8 lg:px-12 lg:py-9"
-        >
-          <slot />
-        </main>
+        <!-- Scrollable Document Reading Surface + In-Window Wide-Mode Outline Drawer -->
+        <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+          <main
+            data-win-scroll
+            tabindex="-1"
+            class="win31-pane-inset min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth bg-[var(--win-doc-bg)] px-5 py-6 focus:outline-none sm:px-8 sm:py-8 lg:px-12 lg:py-9"
+          >
+            <slot />
+          </main>
+          {
+            hasAside && (
+              <aside class="blog-outline-drawer" aria-label="Floating article outline">
+                <slot name="drawer" />
+              </aside>
+            )
+          }
+        </div>
 
         <!-- Win 3.1 Status Bar (always pinned at bottom of window) -->
         <footer
@@ -237,10 +259,13 @@ const icp = import.meta.env.PUBLIC_ICP;
 
 <script>
   let cleanupScroll: (() => void) | undefined;
+  let cleanupOutlineKey: (() => void) | undefined;
 
   function initBlogChrome() {
     cleanupScroll?.();
     cleanupScroll = undefined;
+    cleanupOutlineKey?.();
+    cleanupOutlineKey = undefined;
 
     const root = document.documentElement;
     const scrollPane = document.querySelector<HTMLElement>("[data-win-scroll]");
@@ -307,13 +332,28 @@ const icp = import.meta.env.PUBLIC_ICP;
 
     const expandBtn = document.querySelector<HTMLButtonElement>("[data-win-expand]");
     const desktop = document.querySelector<HTMLElement>("[data-blog-desktop]");
+    const outlineBtn = document.querySelector<HTMLButtonElement>("[data-outline-toggle]");
+    const outlineCloseBtn = document.querySelector<HTMLButtonElement>("[data-outline-close]");
+
+    const syncOutline = (open: boolean) => {
+      outlineBtn?.setAttribute("aria-pressed", String(open));
+      if (desktop) {
+        if (open) desktop.dataset.outlineOpen = "true";
+        else delete desktop.dataset.outlineOpen;
+      }
+    };
+
     const syncExpand = (expanded: boolean) => {
       expandBtn?.setAttribute("aria-pressed", String(expanded));
       if (desktop) {
         if (expanded) desktop.dataset.expanded = "true";
         else delete desktop.dataset.expanded;
       }
+      if (!expanded) {
+        syncOutline(false);
+      }
     };
+
     try {
       if (sessionStorage.getItem("merak-win-maximized") === "1") {
         syncExpand(true);
@@ -333,6 +373,27 @@ const icp = import.meta.env.PUBLIC_ICP;
           // Ignore storage errors.
         }
       });
+    }
+
+    if (outlineBtn && desktop && !outlineBtn.dataset.bound) {
+      outlineBtn.dataset.bound = "1";
+      outlineBtn.addEventListener("click", () => {
+        const next = desktop.dataset.outlineOpen !== "true";
+        syncOutline(next);
+      });
+    }
+    if (outlineCloseBtn && desktop && !outlineCloseBtn.dataset.bound) {
+      outlineCloseBtn.dataset.bound = "1";
+      outlineCloseBtn.addEventListener("click", () => syncOutline(false));
+    }
+    if (outlineBtn && desktop) {
+      const onOutlineKey = (e: KeyboardEvent) => {
+        if (e.key === "Escape" && desktop.dataset.outlineOpen === "true") {
+          syncOutline(false);
+        }
+      };
+      window.addEventListener("keydown", onOutlineKey);
+      cleanupOutlineKey = () => window.removeEventListener("keydown", onOutlineKey);
     }
 
     // 4. Reading progress bar (tracks inner scrollable document pane)
@@ -401,5 +462,7 @@ const icp = import.meta.env.PUBLIC_ICP;
   document.addEventListener("astro:before-swap", () => {
     cleanupScroll?.();
     cleanupScroll = undefined;
+    cleanupOutlineKey?.();
+    cleanupOutlineKey = undefined;
   });
 </script>

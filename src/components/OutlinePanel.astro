@@ -1,0 +1,78 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+  closable?: boolean;
+}
+
+const { headings, closable = false } = Astro.props;
+---
+
+<div class="win31-window flex max-h-full flex-col">
+  <div
+    class:list={[
+      "win31-titlebar flex shrink-0 items-center justify-between gap-2 px-2 py-1 text-xs font-bold select-none",
+      !closable && "win31-titlebar--inactive",
+    ]}
+  >
+    <div class="flex items-center gap-1.5">
+      <span aria-hidden="true" class="win31-control-box !h-[16px] !w-[16px]">
+        <svg width="8" height="4" viewBox="0 0 8 4" class="fill-current">
+          <rect x="0" y="1" width="8" height="2"></rect>
+        </svg>
+      </span>
+      <span>OUTLINE.TXT</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <span class="text-[11px] font-normal opacity-85">{headings.length}</span>
+      {
+        closable && (
+          <button
+            type="button"
+            data-outline-close
+            title="Close outline"
+            aria-label="Close outline"
+            class="win31-btn !h-[16px] !w-[18px] !p-0"
+          >
+            <svg
+              width="8"
+              height="8"
+              viewBox="0 0 10 10"
+              aria-hidden="true"
+              class="stroke-current"
+              stroke-width="1.5"
+              stroke-linecap="square"
+            >
+              <line x1="2" y1="2" x2="8" y2="8" />
+              <line x1="8" y1="2" x2="2" y2="8" />
+            </svg>
+          </button>
+        )
+      }
+    </div>
+  </div>
+  <nav
+    aria-label="Table of contents"
+    data-toc-nav
+    class="win31-pane-inset min-h-0 flex-1 overflow-y-auto bg-[var(--win-doc-bg)] p-3"
+  >
+    <ol class="m-0 list-none space-y-1.5 p-0 text-[13.5px]">
+      {
+        headings.map((h) => (
+          <li class:list={[h.depth === 3 && "pl-3.5"]}>
+            <a
+              href={`#${h.slug}`}
+              data-toc-link={h.slug}
+              data-toc-jump={h.slug}
+              class="block border-l-2 border-transparent py-0.5 pl-2.5 leading-snug text-[var(--win-doc-muted)] no-underline transition-colors hover:text-[var(--win-doc-heading)]"
+              style="font-family: var(--font-blog-sans);"
+            >
+              {h.text}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+</div>
