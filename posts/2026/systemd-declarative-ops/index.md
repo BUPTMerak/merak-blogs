@@ -1,6 +1,6 @@
 ---
 title: "完蛋！我被 systemd 包围了！"
-description: "复盘裸金属服务器运维中的两起网络故障，剖析命令式脚本绕过 systemd-networkd 与 systemd-udevd 直接修改内核状态所引发的控制面冲突与异步竞态，探讨 systemd 体系下的单一真相源与声明式运维实践。"
+description: "复盘裸金属服务器运维中的两起网络故障，剖析命令式脚本绕过 systemd-networkd 与 systemd-udevd 直接修改内核状态所引发的控制面冲突与异步竞态，探讨 systemd 体系下的单一事实来源与声明式运维实践。"
 author: "小纯真"
 pubDate: 2026-12-29T00:36:00+08:00
 slug: "systemd-declarative-ops"
