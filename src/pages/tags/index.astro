@@ -1,0 +1,63 @@
+---
+import { SITE } from "@/config/site";
+import BlogLayout from "@/layouts/BlogLayout.astro";
+import { getAllTags, getPublishedPosts } from "@/lib/blog";
+
+const [tags, posts] = await Promise.all([getAllTags(), getPublishedPosts()]);
+---
+
+<BlogLayout
+  title={`Tags — ${SITE.blog.title}`}
+  description="Browse all topics and tags in the Merak Blog."
+  windowTitle="C:\MERAK\BLOG\TAGS.EXE"
+  breadcrumbs={[
+    { label: "C:", href: SITE.homeUrl },
+    { label: "BLOG", href: "/" },
+    { label: "TAGS" },
+  ]}
+  activeNav="tags"
+  closeHref="/"
+  closeLabel="Return to blog index"
+  statusText={`${tags.length} tag(s) across ${posts.length} post(s)`}
+>
+  <section class="mb-6 border-b border-[var(--win-doc-border)] pb-5">
+    <div class="mb-2 flex items-center gap-2 text-xs">
+      <span class="font-bold text-[var(--win-accent-yellow)]">C:\BLOG\TAGS&gt;</span>
+      <span class="text-[var(--win-doc-muted)]">tree /f</span>
+    </div>
+    <h1
+      class="m-0 text-2xl font-bold tracking-tight text-[var(--win-doc-heading)]"
+      style="font-family: var(--font-blog-sans);"
+    >
+      Tags
+    </h1>
+    <p
+      class="mt-2 mb-0 text-[15px] text-[var(--win-doc-muted)]"
+      style="font-family: var(--font-blog-sans);"
+    >
+      Browse articles by topic.
+    </p>
+  </section>
+
+  {
+    tags.length === 0 ? (
+      <p class="text-sm text-[var(--win-doc-muted)]">No tags yet.</p>
+    ) : (
+      <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 md:grid-cols-3">
+        {tags.map(({ tag, count }) => (
+          <li>
+            <a
+              href={`/tags/${encodeURIComponent(tag)}`}
+              class="win31-btn !flex !w-full !justify-between !px-3.5 !py-2.5 no-underline"
+            >
+              <span class="font-bold">#{tag}</span>
+              <span class="win31-pane-inset bg-[var(--win-doc-bg)] px-2 py-0.5 text-xs tabular-nums text-[var(--win-doc-muted)]">
+                {count}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BlogLayout>

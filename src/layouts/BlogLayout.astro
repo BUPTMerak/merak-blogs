@@ -1,0 +1,404 @@
+---
+import WinTitleButtons from "@/components/WinTitleButtons.astro";
+import { SITE } from "@/config/site";
+import Layout from "@/layouts/Layout.astro";
+import "@/styles/global.css";
+import "@/styles/blog.css";
+
+interface Breadcrumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  windowTitle: string;
+  breadcrumbs: Breadcrumb[];
+  activeNav: "posts" | "tags";
+  closeHref?: string;
+  closeLabel?: string;
+  statusText?: string;
+  showProgress?: boolean;
+  hasAside?: boolean;
+}
+
+const {
+  title,
+  description = SITE.blog.description,
+  windowTitle,
+  breadcrumbs,
+  activeNav,
+  closeHref = SITE.homeUrl,
+  closeLabel = "Return to CRT homepage",
+  statusText = "Ready",
+  showProgress = false,
+  hasAside = false,
+} = Astro.props;
+
+const icp = import.meta.env.PUBLIC_ICP;
+---
+
+<Layout
+  title={title}
+  description={description}
+  bodyClass="win31-blog-root m-0 h-dvh w-full overflow-hidden bg-[var(--win-page-bg)] text-[var(--win-text)] antialiased"
+>
+  <div
+    data-blog-desktop
+    class="win31-desktop flex h-dvh w-full items-center justify-center overflow-hidden p-1.5 transition-[padding] duration-200 ease-out sm:p-4 lg:p-6"
+  >
+    <div
+      data-blog-shell
+      class:list={["blog-shell", hasAside && "blog-shell--aside"]}
+    >
+      {hasAside && <div class="blog-aside-spacer" aria-hidden="true" />}
+
+      <!-- Main Fixed Win 3.1 Application Window (always centered in viewport) -->
+      <div
+        data-blog-window
+        transition:name="win31-doc"
+        class="win31-window flex h-full min-h-0 min-w-0 flex-1 flex-col"
+      >
+        <!-- Title Bar (pinned) -->
+        <header
+          class="win31-titlebar flex shrink-0 items-center justify-between gap-2 px-1.5 py-1 select-none"
+        >
+          <div class="flex min-w-0 items-center gap-2">
+            <span aria-hidden="true" class="win31-control-box shrink-0">
+              <svg width="10" height="4" viewBox="0 0 10 4" class="fill-current">
+                <rect x="0" y="1" width="10" height="2"></rect>
+              </svg>
+            </span>
+            <span class="truncate text-xs font-bold tracking-wide sm:text-[13px]">
+              {windowTitle}
+            </span>
+          </div>
+          <WinTitleButtons closeHref={closeHref} closeLabel={closeLabel} />
+        </header>
+
+        <!-- Menu & Controls Toolbar (pinned) -->
+        <nav
+          aria-label="Blog navigation"
+          class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--win-bevel-dark)] bg-[var(--win-surface)] px-2 py-1.5"
+        >
+          <div class="flex flex-wrap items-center gap-1">
+            <a href={SITE.homeUrl} class="win31-btn no-underline" title="Back to CRT terminal desktop">
+              <span aria-hidden="true">←</span>
+              <span>Home</span>
+            </a>
+            <a
+              href="/"
+              class:list={["win31-btn no-underline", activeNav === "posts" && "is-active"]}
+              aria-current={activeNav === "posts" ? "page" : undefined}
+            >
+              <span>Posts</span>
+            </a>
+            <a
+              href="/tags"
+              class:list={["win31-btn no-underline", activeNav === "tags" && "is-active"]}
+              aria-current={activeNav === "tags" ? "page" : undefined}
+            >
+              <span>Tags</span>
+            </a>
+            <a
+              href="/rss.xml"
+              class="win31-btn hidden no-underline sm:inline-flex"
+              title="RSS Feed"
+            >
+              <span>RSS</span>
+            </a>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              data-font-toggle
+              class="win31-btn"
+              title="Switch article reading font (Sans / Mono)"
+            >
+              <span data-font-label>Aa: Sans</span>
+            </button>
+            <button
+              type="button"
+              data-theme-toggle
+              class="win31-btn"
+              title="Switch color theme (Auto / Light / Dark)"
+            >
+              <span data-theme-label>Theme: Auto</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- DOS Address / Breadcrumb Bar (pinned) -->
+        <div
+          class="flex shrink-0 items-center gap-2 border-b border-[var(--win-bevel-dark)] bg-[var(--win-surface)] px-2 py-1.5 text-xs"
+        >
+          <span class="shrink-0 font-bold text-[var(--win-text-muted)] select-none">Path:</span>
+          <ol
+            aria-label="Breadcrumb"
+            class="win31-pane-inset flex min-w-0 flex-1 items-center gap-1 overflow-x-auto bg-[var(--win-doc-bg)] px-2.5 py-1 text-xs whitespace-nowrap text-[var(--win-doc-text)]"
+          >
+            {
+              breadcrumbs.map((crumb, idx) => (
+                <li class="inline-flex items-center gap-1">
+                  {idx > 0 && (
+                    <span aria-hidden="true" class="text-[var(--win-doc-muted)]">
+                      \
+                    </span>
+                  )}
+                  {crumb.href ? (
+                    <a
+                      href={crumb.href}
+                      class="text-[var(--win-accent-blue)] no-underline hover:underline"
+                    >
+                      {crumb.label}
+                    </a>
+                  ) : (
+                    <span class="font-bold text-[var(--win-doc-heading)]">{crumb.label}</span>
+                  )}
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <!-- Scrollable Document Reading Surface -->
+        <main
+          data-win-scroll
+          tabindex="-1"
+          class="win31-pane-inset min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth bg-[var(--win-doc-bg)] px-5 py-6 focus:outline-none sm:px-8 sm:py-8 lg:px-12 lg:py-9"
+        >
+          <slot />
+        </main>
+
+        <!-- Win 3.1 Status Bar (always pinned at bottom of window) -->
+        <footer
+          class="mt-[2px] flex shrink-0 flex-wrap items-center justify-between gap-1.5 bg-[var(--win-surface)] px-1.5 py-1 text-xs text-[var(--win-text)]"
+        >
+          <div
+            class="win31-pane-inset flex min-w-0 flex-1 items-center justify-between gap-3 px-2 py-0.5"
+          >
+            <span data-status-text class="truncate">{statusText}</span>
+            {
+              showProgress && (
+                <div class="flex shrink-0 items-center gap-2">
+                  <div
+                    class="win31-pane-inset h-3 w-20 overflow-hidden bg-[var(--win-doc-bg)] p-[1px] sm:w-32"
+                    aria-hidden="true"
+                  >
+                    <div
+                      data-reading-bar
+                      class="win31-progress-fill h-full w-0 transition-[width] duration-75"
+                    />
+                  </div>
+                  <span data-reading-pct class="w-9 text-right tabular-nums">
+                    0%
+                  </span>
+                </div>
+              )
+            }
+          </div>
+          <div class="win31-pane-inset hidden shrink-0 items-center gap-2 px-2 py-0.5 sm:flex">
+            <span>MERAK 3.1</span>
+            {
+              icp && (
+                <>
+                  <span aria-hidden="true" class="opacity-40">
+                    |
+                  </span>
+                  <a
+                    href="https://beian.miit.gov.cn/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[var(--win-text-muted)] no-underline hover:underline"
+                  >
+                    {icp}
+                  </a>
+                </>
+              )
+            }
+          </div>
+        </footer>
+      </div>
+
+      <!-- Optional Companion Window (placed to the right of the centered main window) -->
+      {
+        hasAside && (
+          <aside class="blog-aside-col">
+            <slot name="aside" />
+          </aside>
+        )
+      }
+    </div>
+  </div>
+</Layout>
+
+<script>
+  let cleanupScroll: (() => void) | undefined;
+
+  function initBlogChrome() {
+    cleanupScroll?.();
+    cleanupScroll = undefined;
+
+    const root = document.documentElement;
+    const scrollPane = document.querySelector<HTMLElement>("[data-win-scroll]");
+
+    // 1. Theme cycle: auto -> light -> dark -> auto
+    const themeBtn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+    const themeLabel = document.querySelector<HTMLElement>("[data-theme-label]");
+    const syncThemeLabel = () => {
+      const current = localStorage.getItem("merak-theme") ?? "auto";
+      if (themeLabel) {
+        themeLabel.textContent =
+          current === "dark" ? "Theme: Dark" : current === "light" ? "Theme: Light" : "Theme: Auto";
+      }
+    };
+    syncThemeLabel();
+    if (themeBtn && !themeBtn.dataset.bound) {
+      themeBtn.dataset.bound = "1";
+      themeBtn.addEventListener("click", () => {
+        const cur = localStorage.getItem("merak-theme") ?? "auto";
+        const next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
+        if (next === "auto") {
+          localStorage.removeItem("merak-theme");
+          delete root.dataset.theme;
+        } else {
+          localStorage.setItem("merak-theme", next);
+          root.dataset.theme = next;
+        }
+        syncThemeLabel();
+      });
+    }
+
+    // 2. Reading font toggle: sans / mono
+    const fontBtn = document.querySelector<HTMLButtonElement>("[data-font-toggle]");
+    const fontLabel = document.querySelector<HTMLElement>("[data-font-label]");
+    const syncFontLabel = () => {
+      const mono = root.dataset.blogFont === "mono";
+      if (fontLabel) fontLabel.textContent = mono ? "Aa: Mono" : "Aa: Sans";
+      fontBtn?.setAttribute("aria-pressed", String(mono));
+    };
+    syncFontLabel();
+    if (fontBtn && !fontBtn.dataset.bound) {
+      fontBtn.dataset.bound = "1";
+      fontBtn.addEventListener("click", () => {
+        const nextMono = root.dataset.blogFont !== "mono";
+        if (nextMono) {
+          root.dataset.blogFont = "mono";
+          localStorage.setItem("merak-blog-font", "mono");
+        } else {
+          delete root.dataset.blogFont;
+          localStorage.removeItem("merak-blog-font");
+        }
+        syncFontLabel();
+      });
+    }
+
+    // 3. Title bar buttons: scroll inner document to top & maximize window
+    const topBtn = document.querySelector<HTMLButtonElement>("[data-win-top]");
+    if (topBtn && !topBtn.dataset.bound) {
+      topBtn.dataset.bound = "1";
+      topBtn.addEventListener("click", () => {
+        scrollPane?.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    const expandBtn = document.querySelector<HTMLButtonElement>("[data-win-expand]");
+    const desktop = document.querySelector<HTMLElement>("[data-blog-desktop]");
+    const syncExpand = (expanded: boolean) => {
+      expandBtn?.setAttribute("aria-pressed", String(expanded));
+      if (desktop) {
+        if (expanded) desktop.dataset.expanded = "true";
+        else delete desktop.dataset.expanded;
+      }
+    };
+    try {
+      if (sessionStorage.getItem("merak-win-maximized") === "1") {
+        syncExpand(true);
+      }
+    } catch {
+      // Ignore storage errors.
+    }
+    if (expandBtn && desktop && !expandBtn.dataset.bound) {
+      expandBtn.dataset.bound = "1";
+      expandBtn.addEventListener("click", () => {
+        const next = expandBtn.getAttribute("aria-pressed") !== "true";
+        syncExpand(next);
+        try {
+          if (next) sessionStorage.setItem("merak-win-maximized", "1");
+          else sessionStorage.removeItem("merak-win-maximized");
+        } catch {
+          // Ignore storage errors.
+        }
+      });
+    }
+
+    // 4. Reading progress bar (tracks inner scrollable document pane)
+    const bar = document.querySelector<HTMLElement>("[data-reading-bar]");
+    const pct = document.querySelector<HTMLElement>("[data-reading-pct]");
+    if (bar && pct && scrollPane) {
+      const update = () => {
+        const max = scrollPane.scrollHeight - scrollPane.clientHeight;
+        const progress =
+          max <= 2 ? 100 : Math.min(100, Math.max(0, Math.round((scrollPane.scrollTop / max) * 100)));
+        bar.style.width = `${progress}%`;
+        pct.textContent = `${progress}%`;
+      };
+      update();
+      scrollPane.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update, { passive: true });
+      const ro = new ResizeObserver(update);
+      ro.observe(scrollPane);
+      if (document.activeElement === document.body) {
+        scrollPane.focus({ preventScroll: true });
+      }
+      cleanupScroll = () => {
+        scrollPane.removeEventListener("scroll", update);
+        window.removeEventListener("resize", update);
+        ro.disconnect();
+      };
+    }
+
+    // 5. Enhance Markdown code blocks with Win 3.1 frame & Copy button
+    const pres = document.querySelectorAll<HTMLPreElement>(".blog-prose pre:not([data-framed])");
+    pres.forEach((pre) => {
+      pre.dataset.framed = "1";
+      const lang = (pre.dataset.language || "text").toUpperCase();
+      const frame = document.createElement("div");
+      frame.className = "code-frame";
+
+      const head = document.createElement("div");
+      head.className = "code-frame-bar";
+
+      const title = document.createElement("span");
+      title.textContent = `${lang}`;
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "win31-btn !px-2 !py-0.5 !text-[11px]";
+      copyBtn.textContent = "Copy";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          copyBtn.textContent = "Copied!";
+          window.setTimeout(() => {
+            copyBtn.textContent = "Copy";
+          }, 1500);
+        } catch {
+          copyBtn.textContent = "Failed";
+        }
+      });
+
+      head.append(title, copyBtn);
+      pre.parentNode?.insertBefore(frame, pre);
+      frame.append(head, pre);
+    });
+  }
+
+  document.addEventListener("astro:page-load", initBlogChrome);
+  document.addEventListener("astro:before-swap", () => {
+    cleanupScroll?.();
+    cleanupScroll = undefined;
+  });
+</script>

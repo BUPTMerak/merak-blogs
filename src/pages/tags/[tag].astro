@@ -1,0 +1,55 @@
+---
+import PostListItem from "@/components/PostListItem.astro";
+import { SITE } from "@/config/site";
+import BlogLayout from "@/layouts/BlogLayout.astro";
+import { getAllTags, getPublishedPosts } from "@/lib/blog";
+
+export async function getStaticPaths() {
+  const [tags, posts] = await Promise.all([getAllTags(), getPublishedPosts()]);
+  return tags.map(({ tag }) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts.filter((p) => p.data.tags.includes(tag)),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BlogLayout
+  title={`#${tag} — ${SITE.blog.title}`}
+  description={`Articles tagged with #${tag} on ${SITE.blog.title}.`}
+  windowTitle={`C:\\MERAK\\BLOG\\TAGS\\${tag.toUpperCase()}`}
+  breadcrumbs={[
+    { label: "C:", href: SITE.homeUrl },
+    { label: "BLOG", href: "/" },
+    { label: "TAGS", href: "/tags" },
+    { label: `#${tag}` },
+  ]}
+  activeNav="tags"
+  closeHref="/tags"
+  closeLabel="Return to all tags"
+  statusText={`${posts.length} post(s) tagged #${tag}`}
+>
+  <section class="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-[var(--win-doc-border)] pb-5">
+    <div>
+      <div class="mb-2 flex items-center gap-2 text-xs">
+        <span class="font-bold text-[var(--win-accent-yellow)]">C:\BLOG\TAGS&gt;</span>
+        <span class="text-[var(--win-doc-muted)]">findstr /i "{tag}"</span>
+      </div>
+      <h1
+        class="m-0 text-2xl font-bold tracking-tight text-[var(--win-doc-heading)]"
+        style="font-family: var(--font-blog-sans);"
+      >
+        #{tag}
+      </h1>
+    </div>
+    <a href="/tags" class="win31-btn no-underline">← All Tags</a>
+  </section>
+
+  <section>
+    {posts.map((post) => <PostListItem post={post} />)}
+  </section>
+</BlogLayout>

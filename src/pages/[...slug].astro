@@ -1,0 +1,309 @@
+---
+import { render } from "astro:content";
+import { SITE } from "@/config/site";
+import BlogLayout from "@/layouts/BlogLayout.astro";
+import {
+  estimateReadingTime,
+  formatDate,
+  getPostSlug,
+  getPublishedPosts,
+  slugToDosName,
+} from "@/lib/blog";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, idx) => ({
+    params: { slug: getPostSlug(post) },
+    props: {
+      post,
+      prevPost: posts[idx + 1] ?? null,
+      nextPost: posts[idx - 1] ?? null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, pubDate, updatedDate, tags, draft } = post.data;
+const { minutes, words } = estimateReadingTime(post.body);
+const dosName = slugToDosName(getPostSlug(post));
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const hasToc = tocHeadings.length >= 2;
+---
+
+<BlogLayout
+  title={`${title} — ${SITE.blog.title}`}
+  description={description}
+  windowTitle={`C:\\MERAK\\BLOG\\${dosName}`}
+  breadcrumbs={[
+    { label: "C:", href: SITE.homeUrl },
+    { label: "BLOG", href: "/" },
+    { label: dosName },
+  ]}
+  activeNav="posts"
+  closeHref="/"
+  closeLabel="Close article and return to post list"
+  statusText={`${minutes} min read · ${words} words`}
+  showProgress={true}
+  hasAside={hasToc}
+>
+  <article
+    data-article-body
+    class="mx-auto max-w-[82ch] transition-[max-width] duration-200"
+  >
+    <!-- Article Header -->
+    <header class="mb-7 border-b border-[var(--win-doc-border)] pb-6">
+      <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--win-doc-muted)]">
+        <time datetime={pubDate.toISOString()} class="tabular-nums text-[var(--win-accent-cyan)]">
+          {formatDate(pubDate)}
+        </time>
+        {
+          updatedDate && (
+            <>
+              <span aria-hidden="true" class="opacity-45">·</span>
+              <span>Updated {formatDate(updatedDate)}</span>
+            </>
+          )
+        }
+        <span aria-hidden="true" class="opacity-45">·</span>
+        <span>{minutes} min read</span>
+        {
+          draft && (
+            <span class="win31-pane-inset bg-[var(--win-accent-yellow)] px-1.5 py-[1px] text-[11px] font-bold text-white">
+              DRAFT PREVIEW
+            </span>
+          )
+        }
+      </div>
+
+      <h1
+        class="m-0 text-2xl leading-tight font-bold tracking-tight text-[var(--win-doc-heading)] sm:text-[2.1rem]"
+        style="font-family: var(--font-blog-sans);"
+      >
+        {title}
+      </h1>
+
+      <p
+        class="mt-3 mb-0 text-[16.5px] leading-relaxed text-[var(--win-doc-muted)]"
+        style="font-family: var(--font-blog-sans);"
+      >
+        {description}
+      </p>
+
+      {
+        tags.length > 0 && (
+          <div class="mt-4 flex flex-wrap items-center gap-1.5">
+            {tags.map((tag) => (
+              <a
+                href={`/tags/${encodeURIComponent(tag)}`}
+                class="win31-btn !px-2 !py-0.5 !text-xs no-underline"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <!-- Collapsible TOC for screens where right-side OUTLINE.TXT is hidden (<1400px) -->
+    {
+      hasToc && (
+        <details class="blog-toc-inline win31-pane-inset mb-7 bg-[var(--win-doc-subtle)] p-3 text-xs">
+          <summary class="cursor-pointer font-bold text-[var(--win-doc-heading)] select-none">
+            OUTLINE.TXT ({tocHeadings.length} sections)
+          </summary>
+          <ol class="mt-2.5 mb-0 list-none space-y-1.5 pl-1">
+            {tocHeadings.map((h) => (
+              <li class:list={[h.depth === 3 && "pl-3.5"]}>
+                <a
+                  href={`#${h.slug}`}
+                  data-toc-jump={h.slug}
+                  class="text-[var(--win-doc-muted)] no-underline hover:text-[var(--win-accent-blue)] hover:underline"
+                  style="font-family: var(--font-blog-sans);"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+
+    <!-- Article Body -->
+    <div class="blog-reading blog-prose">
+      <Content />
+    </div>
+
+    <!-- Article Footer Navigation -->
+    <footer class="mt-10 border-t border-[var(--win-doc-border)] pt-6 pb-4">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <a href="/" class="win31-btn no-underline">
+          <span aria-hidden="true">←</span>
+          <span>Back to C:\BLOG</span>
+        </a>
+        <a href={SITE.homeUrl} class="win31-btn no-underline">
+          <span>Return to CRT Desktop</span>
+        </a>
+      </div>
+
+      {
+        (prevPost || nextPost) && (
+          <nav
+            aria-label="Adjacent posts"
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            {prevPost ? (
+              <a
+                href={`/${getPostSlug(prevPost)}`}
+                class="win31-pane-inset group flex flex-col gap-1 bg-[var(--win-doc-subtle)] p-3.5 no-underline transition-colors hover:bg-[var(--win-surface-muted)]"
+              >
+                <span class="text-[11px] text-[var(--win-doc-muted)]">← Older Post</span>
+                <span
+                  class="text-sm font-bold text-[var(--win-doc-heading)] group-hover:text-[var(--win-accent-blue)]"
+                  style="font-family: var(--font-blog-sans);"
+                >
+                  {prevPost.data.title}
+                </span>
+              </a>
+            ) : (
+              <div class="hidden sm:block" />
+            )}
+
+            {nextPost && (
+              <a
+                href={`/${getPostSlug(nextPost)}`}
+                class="win31-pane-inset group flex flex-col gap-1 bg-[var(--win-doc-subtle)] p-3.5 text-right no-underline transition-colors hover:bg-[var(--win-surface-muted)]"
+              >
+                <span class="text-[11px] text-[var(--win-doc-muted)]">Newer Post →</span>
+                <span
+                  class="text-sm font-bold text-[var(--win-doc-heading)] group-hover:text-[var(--win-accent-blue)]"
+                  style="font-family: var(--font-blog-sans);"
+                >
+                  {nextPost.data.title}
+                </span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </footer>
+  </article>
+
+  <!-- Desktop Companion Win 3.1 Outline Window -->
+  {
+    hasToc && (
+      <div
+        slot="aside"
+        class="win31-window flex max-h-full flex-col"
+      >
+        <div class="win31-titlebar win31-titlebar--inactive flex shrink-0 items-center justify-between px-2 py-1 text-xs font-bold select-none">
+          <div class="flex items-center gap-1.5">
+            <span aria-hidden="true" class="win31-control-box !h-[16px] !w-[16px]">
+              <svg width="8" height="4" viewBox="0 0 8 4" class="fill-current">
+                <rect x="0" y="1" width="8" height="2"></rect>
+              </svg>
+            </span>
+            <span>OUTLINE.TXT</span>
+          </div>
+          <span class="text-[11px] font-normal opacity-85">{tocHeadings.length}</span>
+        </div>
+        <nav
+          aria-label="Table of contents"
+          data-toc-nav
+          class="win31-pane-inset min-h-0 flex-1 overflow-y-auto bg-[var(--win-doc-bg)] p-3"
+        >
+          <ol class="m-0 list-none space-y-1.5 p-0 text-[13.5px]">
+            {tocHeadings.map((h) => (
+              <li class:list={[h.depth === 3 && "pl-3.5"]}>
+                <a
+                  href={`#${h.slug}`}
+                  data-toc-link={h.slug}
+                  data-toc-jump={h.slug}
+                  class="block border-l-2 border-transparent py-0.5 pl-2.5 leading-snug text-[var(--win-doc-muted)] no-underline transition-colors hover:text-[var(--win-doc-heading)]"
+                  style="font-family: var(--font-blog-sans);"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    )
+  }
+</BlogLayout>
+
+<style>
+  [data-toc-link].is-current {
+    border-left-color: var(--win-accent-blue);
+    color: var(--win-doc-heading);
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  let cleanupObserver: (() => void) | undefined;
+
+  function initTocSpy() {
+    cleanupObserver?.();
+    cleanupObserver = undefined;
+
+    const scrollPane = document.querySelector<HTMLElement>("[data-win-scroll]");
+    const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")];
+    const jumps = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc-jump]")];
+
+    jumps.forEach((a) => {
+      if (a.dataset.bound) return;
+      a.dataset.bound = "1";
+      a.addEventListener("click", (e) => {
+        const id = a.dataset.tocJump;
+        const target = id ? document.getElementById(id) : null;
+        if (!target || !scrollPane) return;
+        e.preventDefault();
+        const paneRect = scrollPane.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const top = scrollPane.scrollTop + (targetRect.top - paneRect.top) - 20;
+        scrollPane.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        history.replaceState(null, "", `#${id}`);
+      });
+    });
+
+    if (links.length === 0 || !scrollPane) return;
+
+    const targets = links
+      .map((a) => document.getElementById(a.dataset.tocLink ?? ""))
+      .filter((el): el is HTMLElement => el !== null);
+    if (targets.length === 0) return;
+
+    const setActive = (id: string) => {
+      for (const a of links) {
+        a.classList.toggle("is-current", a.dataset.tocLink === id);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActive(visible[0].target.id);
+        }
+      },
+      { root: scrollPane, rootMargin: "-8% 0px -72% 0px", threshold: 0 },
+    );
+
+    targets.forEach((el) => observer.observe(el));
+    setActive(targets[0].id);
+
+    cleanupObserver = () => observer.disconnect();
+  }
+
+  document.addEventListener("astro:page-load", initTocSpy);
+  document.addEventListener("astro:before-swap", () => {
+    cleanupObserver?.();
+    cleanupObserver = undefined;
+  });
+</script>

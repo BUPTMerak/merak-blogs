@@ -1,0 +1,272 @@
+---
+import PostListItem from "@/components/PostListItem.astro";
+import { SITE } from "@/config/site";
+import BlogLayout from "@/layouts/BlogLayout.astro";
+import { getAllTags, getPublishedPosts } from "@/lib/blog";
+
+const posts = await getPublishedPosts();
+const tags = await getAllTags();
+---
+
+<BlogLayout
+  title={SITE.blog.title}
+  description={SITE.blog.description}
+  windowTitle={SITE.blog.windowTitle}
+  breadcrumbs={[{ label: "C:", href: SITE.homeUrl }, { label: "BLOG" }]}
+  activeNav="posts"
+  closeHref={SITE.homeUrl}
+  closeLabel="Return to CRT homepage"
+  statusText={`${posts.length} post(s) in C:\\BLOG`}
+>
+  <section class="mb-6 border-b border-[var(--win-doc-border)] pb-5">
+    <div class="mb-2 flex items-center gap-2 text-xs">
+      <span class="font-bold text-[var(--win-accent-yellow)]">C:\BLOG&gt;</span>
+      <span class="text-[var(--win-doc-muted)]">dir /o-d</span>
+    </div>
+    <h1
+      class="m-0 text-2xl font-bold tracking-tight text-[var(--win-doc-heading)] sm:text-[1.75rem]"
+      style="font-family: var(--font-blog-sans);"
+    >
+      {SITE.blog.title}
+    </h1>
+    <p
+      class="mt-2 mb-0 max-w-[64ch] text-[15.5px] leading-relaxed text-[var(--win-doc-muted)]"
+      style="font-family: var(--font-blog-sans);"
+    >
+      {SITE.blog.description}
+    </p>
+  </section>
+
+  <!-- Win 3.1 Filter & View Toolbar -->
+  <section
+    aria-label="Filter articles"
+    class="mb-6 flex flex-col gap-3 bg-[var(--win-surface)] p-2.5 win31-pane-inset"
+  >
+    <div class="flex flex-wrap items-center gap-2">
+      <label for="blog-search" class="sr-only">Search posts</label>
+      <div class="relative flex min-w-[200px] flex-1 items-center">
+        <input
+          id="blog-search"
+          type="search"
+          data-blog-search
+          placeholder="Filter by title, topic, or tag... (press /)"
+          autocomplete="off"
+          class="win31-pane-inset w-full bg-[var(--win-doc-bg)] px-2.5 py-1.5 text-[13px] text-[var(--win-doc-text)] placeholder:text-[var(--win-doc-muted)] focus:outline-1 focus:outline-dotted focus:outline-[var(--win-text)]"
+        />
+      </div>
+
+      <div class="flex items-center gap-1" role="group" aria-label="List density">
+        <button
+          type="button"
+          data-view-mode="detail"
+          aria-pressed="true"
+          class="win31-btn !px-2.5 !py-1 !text-xs is-active"
+        >
+          Detail
+        </button>
+        <button
+          type="button"
+          data-view-mode="compact"
+          aria-pressed="false"
+          class="win31-btn !px-2.5 !py-1 !text-xs"
+        >
+          Compact
+        </button>
+      </div>
+    </div>
+
+    {
+      tags.length > 0 && (
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 text-xs text-[var(--win-text-muted)]">Tags:</span>
+          <button
+            type="button"
+            data-tag-filter="all"
+            aria-pressed="true"
+            class="win31-btn !px-2 !py-0.5 !text-xs is-active"
+          >
+            All ({posts.length})
+          </button>
+          {tags.map(({ tag, count }) => (
+            <button
+              type="button"
+              data-tag-filter={tag.toLowerCase()}
+              aria-pressed="false"
+              class="win31-btn !px-2 !py-0.5 !text-xs"
+            >
+              #{tag} ({count})
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <!-- Post List -->
+  {
+    posts.length === 0 ? (
+      <div class="win31-pane-inset my-6 bg-[var(--win-doc-subtle)] p-6 text-center text-sm text-[var(--win-doc-muted)]">
+        <p class="m-0">No posts in C:\BLOG yet.</p>
+      </div>
+    ) : (
+      <section data-post-list class="post-list">
+        {posts.map((post) => <PostListItem post={post} />)}
+      </section>
+    )
+  }
+
+  <!-- Empty filter state -->
+  <div
+    data-empty-state
+    hidden
+    class="win31-pane-inset my-6 bg-[var(--win-doc-subtle)] p-6 text-center text-sm text-[var(--win-doc-muted)]"
+  >
+    <p class="m-0 mb-3">No matching entries found in C:\BLOG.</p>
+    <button type="button" data-reset-filter class="win31-btn">Reset filter</button>
+  </div>
+</BlogLayout>
+
+<style>
+  .post-list.is-compact :global(.post-item) {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
+  .post-list.is-compact :global(.post-item-inner) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+  }
+  .post-list.is-compact :global(.post-item-meta) {
+    width: auto;
+    flex-direction: row;
+    padding-top: 0;
+  }
+  .post-list.is-compact :global(.post-item-body) {
+    flex: 1 1 260px;
+  }
+  .post-list.is-compact :global(.post-item-title) {
+    font-size: 1rem;
+  }
+  .post-list.is-compact :global(.post-item-desc),
+  .post-list.is-compact :global(.post-item-tags) {
+    display: none;
+  }
+</style>
+
+<script>
+  let cleanupKeys: (() => void) | undefined;
+
+  function initBlogIndex() {
+    cleanupKeys?.();
+    cleanupKeys = undefined;
+
+    const list = document.querySelector<HTMLElement>("[data-post-list]");
+    const search = document.querySelector<HTMLInputElement>("[data-blog-search]");
+    const empty = document.querySelector<HTMLElement>("[data-empty-state]");
+    const status = document.querySelector<HTMLElement>("[data-status-text]");
+    if (!list || !search || list.dataset.bound) return;
+    list.dataset.bound = "1";
+
+    const items = [...list.querySelectorAll<HTMLElement>("[data-post-item]")];
+    const tagBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-tag-filter]")];
+    const viewBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-view-mode]")];
+    const resetBtn = document.querySelector<HTMLButtonElement>("[data-reset-filter]");
+
+    let activeTag = "all";
+
+    const applyFilter = () => {
+      const q = search.value.trim().toLowerCase();
+      let shown = 0;
+      for (const el of items) {
+        const hay = el.dataset.search ?? "";
+        const elTags = (el.dataset.tags ?? "").split(",").filter(Boolean);
+        const matchQuery = !q || hay.includes(q);
+        const matchTag = activeTag === "all" || elTags.includes(activeTag);
+        const visible = matchQuery && matchTag;
+        el.hidden = !visible;
+        if (visible) shown++;
+      }
+      if (empty) empty.hidden = shown > 0;
+      if (status) {
+        status.textContent =
+          shown === items.length
+            ? `${items.length} post(s) in C:\\BLOG`
+            : `Showing ${shown} of ${items.length} post(s)`;
+      }
+    };
+
+    const setActiveTag = (tag: string) => {
+      activeTag = tag;
+      for (const btn of tagBtns) {
+        const on = btn.dataset.tagFilter === tag;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      }
+      applyFilter();
+    };
+
+    const setView = (mode: "detail" | "compact") => {
+      list.classList.toggle("is-compact", mode === "compact");
+      try {
+        localStorage.setItem("merak-blog-view", mode);
+      } catch {
+        // Ignore storage errors.
+      }
+      for (const btn of viewBtns) {
+        const on = btn.dataset.viewMode === mode;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      }
+    };
+
+    try {
+      const savedView = localStorage.getItem("merak-blog-view");
+      if (savedView === "compact") setView("compact");
+    } catch {
+      // Ignore storage errors.
+    }
+
+    search.addEventListener("input", applyFilter);
+    tagBtns.forEach((btn) =>
+      btn.addEventListener("click", () => setActiveTag(btn.dataset.tagFilter ?? "all")),
+    );
+    viewBtns.forEach((btn) =>
+      btn.addEventListener("click", () =>
+        setView(btn.dataset.viewMode === "compact" ? "compact" : "detail"),
+      ),
+    );
+    resetBtn?.addEventListener("click", () => {
+      search.value = "";
+      setActiveTag("all");
+      search.focus();
+    });
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === "/" &&
+        document.activeElement !== search &&
+        !(document.activeElement instanceof HTMLInputElement) &&
+        !(document.activeElement instanceof HTMLTextAreaElement)
+      ) {
+        e.preventDefault();
+        search.focus();
+      } else if (e.key === "Escape" && document.activeElement === search) {
+        if (search.value) {
+          search.value = "";
+          applyFilter();
+        } else {
+          search.blur();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    cleanupKeys = () => window.removeEventListener("keydown", onKeyDown);
+  }
+
+  document.addEventListener("astro:page-load", initBlogIndex);
+  document.addEventListener("astro:before-swap", () => {
+    cleanupKeys?.();
+    cleanupKeys = undefined;
+  });
+</script>

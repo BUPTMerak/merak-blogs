@@ -1,0 +1,232 @@
+@import "tailwindcss";
+@import "@fontsource/unifont";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── Shared base tokens (homepage-safe; blog-specific skin lives in blog.css) ─ */
+
+:root {
+  color-scheme: light;
+
+  --page-bg: #f3f4f6;
+
+  --win-surface: #c0c0c0;
+  --win-surface-hover: #d4d0c8;
+  --win-text: #000000;
+
+  --win-bevel-light: #ffffff;
+  --win-bevel-light-inner: #dfdfdf;
+  --win-bevel-dark: #808080;
+  --win-bevel-dark-inner: #000000;
+
+  --win-btn-bevel-light: #ffffff;
+  --win-btn-bevel-dark: #808080;
+
+  --win-scrollbar-dither-a: #ffffff;
+  --win-scrollbar-dither-b: #c0c0c0;
+  --win-scrollbar-size: 16px;
+
+  --font-win-chrome: "Unifont", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --page-bg: #000000;
+
+    --win-surface: #505050;
+    --win-surface-hover: #606060;
+    --win-text: #ffffff;
+
+    --win-bevel-light: #808080;
+    --win-bevel-light-inner: transparent;
+    --win-bevel-dark: #000000;
+    --win-bevel-dark-inner: transparent;
+
+    --win-btn-bevel-light: #707070;
+    --win-btn-bevel-dark: #000000;
+
+    --win-scrollbar-dither-a: #606060;
+    --win-scrollbar-dither-b: #404040;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page-bg: #000000;
+
+  --win-surface: #505050;
+  --win-surface-hover: #606060;
+  --win-text: #ffffff;
+
+  --win-bevel-light: #808080;
+  --win-bevel-light-inner: transparent;
+  --win-bevel-dark: #000000;
+  --win-bevel-dark-inner: transparent;
+
+  --win-btn-bevel-light: #707070;
+  --win-btn-bevel-dark: #000000;
+
+  --win-scrollbar-dither-a: #606060;
+  --win-scrollbar-dither-b: #404040;
+}
+
+/* ── Tailwind theme tokens ───────────────────────────────────────────────── */
+
+@theme inline {
+  --color-win-surface: var(--win-surface);
+  --color-win-surface-hover: var(--win-surface-hover);
+  --color-win-text: var(--win-text);
+}
+
+/* ── Shared Win 3.1 bevel utilities ──────────────────────────────────────── */
+
+@utility win31-outset {
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-bevel-light),
+    inset -1px -1px 0 0 var(--win-bevel-dark),
+    inset 2px 2px 0 0 var(--win-bevel-light-inner),
+    inset -2px -2px 0 0 var(--win-bevel-dark-inner);
+}
+
+@utility win31-inset {
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-bevel-dark),
+    inset -1px -1px 0 0 var(--win-bevel-light),
+    inset 2px 2px 0 0 var(--win-bevel-dark-inner),
+    inset -2px -2px 0 0 var(--win-bevel-light-inner);
+}
+
+@utility win31-pane-inset {
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-btn-bevel-dark),
+    inset -1px -1px 0 0 var(--win-btn-bevel-light);
+}
+
+@utility win31-button-outset {
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-btn-bevel-light),
+    inset -1px -1px 0 0 var(--win-btn-bevel-dark);
+}
+
+@utility win31-button-inset {
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-btn-bevel-dark),
+    inset -1px -1px 0 0 var(--win-btn-bevel-light);
+}
+
+/* ── Win 3.1 scrollbar ───────────────────────────────────────────────────── */
+
+* {
+  scrollbar-color: var(--win-surface) var(--win-scrollbar-dither-b);
+}
+
+::-webkit-scrollbar {
+  width: var(--win-scrollbar-size);
+  height: var(--win-scrollbar-size);
+}
+
+::-webkit-scrollbar-track {
+  background:
+    conic-gradient(
+        var(--win-scrollbar-dither-a) 0.25turn,
+        var(--win-scrollbar-dither-b) 0.25turn 0.5turn,
+        var(--win-scrollbar-dither-a) 0.5turn 0.75turn,
+        var(--win-scrollbar-dither-b) 0.75turn
+      )
+      top left / 2px 2px repeat;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--win-surface);
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-btn-bevel-light),
+    inset -1px -1px 0 0 var(--win-btn-bevel-dark);
+  min-height: 24px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--win-surface-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--win-surface);
+}
+
+/* ── Base & View Transitions ─────────────────────────────────────────────── */
+
+html {
+  background-color: var(--page-bg);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-win-chrome);
+  background-color: var(--page-bg);
+  color: var(--win-text);
+}
+
+@keyframes merak-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes merak-fade-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.994);
+  }
+}
+
+::view-transition-old(root) {
+  animation: merak-fade-out 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: merak-fade-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-old(win31-doc),
+::view-transition-new(win31-doc) {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(win31-doc),
+  ::view-transition-new(win31-doc) {
+    animation-duration: 1ms;
+  }
+}
+
+.cursor-blink {
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
+}

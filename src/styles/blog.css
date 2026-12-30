@@ -1,0 +1,570 @@
+/* ── Blog-only classic Windows 3.1 theme (imported exclusively by BlogLayout) ─ */
+
+.win31-blog-root {
+  --win-surface: #c0c0c0;
+  --win-surface-hover: #d8d8d8;
+  --win-surface-muted: #e6e6e6;
+  --win-border: #000000;
+  --win-text: #000000;
+  --win-text-muted: #404040;
+
+  --win-bevel-light: #ffffff;
+  --win-bevel-light-inner: #dfdfdf;
+  --win-bevel-dark: #808080;
+  --win-bevel-dark-inner: #000000;
+
+  --win-btn-bevel-light: #ffffff;
+  --win-btn-bevel-dark: #808080;
+
+  --win-title-from: #000080;
+  --win-title-to: #000080;
+  --win-title-inactive: #808080;
+  --win-title-inactive-text: #ffffff;
+  --win-title-border: #000000;
+
+  --win-page-bg: #008080;
+  --win-grid-minor: rgba(255, 255, 255, 0.065);
+  --win-grid-major: rgba(255, 255, 255, 0.13);
+
+  --win-doc-bg: #ffffff;
+  --win-doc-subtle: #f4f4f0;
+  --win-doc-border: #c0c0c0;
+  --win-doc-text: #111111;
+  --win-doc-heading: #000000;
+  --win-doc-muted: #555555;
+
+  --win-accent-blue: #000080;
+  --win-accent-green: #008000;
+  --win-accent-cyan: #006e6e;
+  --win-accent-yellow: #806000;
+  --win-progress-fill: #000080;
+
+  --font-blog-sans:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --font-blog-mono:
+    ui-monospace, "JetBrains Mono", "Cascadia Mono", SFMono-Regular, Menlo, Consolas,
+    "Unifont", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .win31-blog-root {
+    --win-surface: #4a4a4a;
+    --win-surface-hover: #5c5c5c;
+    --win-surface-muted: #383838;
+    --win-border: #000000;
+    --win-text: #f2f2f2;
+    --win-text-muted: #c0c0c0;
+
+    --win-bevel-light: #808080;
+    --win-bevel-light-inner: #666666;
+    --win-bevel-dark: #000000;
+    --win-bevel-dark-inner: #1a1a1a;
+
+    --win-btn-bevel-light: #787878;
+    --win-btn-bevel-dark: #000000;
+
+    --win-title-from: #000080;
+    --win-title-to: #000080;
+    --win-title-inactive: #363636;
+    --win-title-inactive-text: #c0c0c0;
+    --win-title-border: #000000;
+
+    --win-page-bg: #062828;
+    --win-grid-minor: rgba(0, 196, 172, 0.085);
+    --win-grid-major: rgba(0, 224, 196, 0.15);
+
+    --win-doc-bg: #14181b;
+    --win-doc-subtle: #1c2227;
+    --win-doc-border: #343d46;
+    --win-doc-text: #e4e8ec;
+    --win-doc-heading: #ffffff;
+    --win-doc-muted: #9aa6b2;
+
+    --win-accent-blue: #8cb4ff;
+    --win-accent-green: #4ade80;
+    --win-accent-cyan: #2dd4bf;
+    --win-accent-yellow: #eab308;
+    --win-progress-fill: #3b66d4;
+  }
+}
+
+:root[data-theme="dark"] .win31-blog-root {
+  --win-surface: #4a4a4a;
+  --win-surface-hover: #5c5c5c;
+  --win-surface-muted: #383838;
+  --win-border: #000000;
+  --win-text: #f2f2f2;
+  --win-text-muted: #c0c0c0;
+
+  --win-bevel-light: #808080;
+  --win-bevel-light-inner: #666666;
+  --win-bevel-dark: #000000;
+  --win-bevel-dark-inner: #1a1a1a;
+
+  --win-btn-bevel-light: #787878;
+  --win-btn-bevel-dark: #000000;
+
+  --win-title-from: #000080;
+  --win-title-to: #000080;
+  --win-title-inactive: #363636;
+  --win-title-inactive-text: #c0c0c0;
+  --win-title-border: #000000;
+
+  --win-page-bg: #062828;
+  --win-grid-minor: rgba(0, 196, 172, 0.085);
+  --win-grid-major: rgba(0, 224, 196, 0.15);
+
+  --win-doc-bg: #14181b;
+  --win-doc-subtle: #1c2227;
+  --win-doc-border: #343d46;
+  --win-doc-text: #e4e8ec;
+  --win-doc-heading: #ffffff;
+  --win-doc-muted: #9aa6b2;
+
+  --win-accent-blue: #8cb4ff;
+  --win-accent-green: #4ade80;
+  --win-accent-cyan: #2dd4bf;
+  --win-accent-yellow: #eab308;
+  --win-progress-fill: #3b66d4;
+}
+
+/* ── Classic Win 3.1 Desktop & Window Chrome ─────────────────────────────── */
+
+.win31-desktop {
+  min-height: 100%;
+  background-color: var(--win-page-bg);
+  background-image:
+    linear-gradient(to right, var(--win-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--win-grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--win-grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--win-grid-minor) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-attachment: fixed;
+}
+
+.win31-window {
+  border: 1px solid var(--win-border);
+  background: var(--win-surface);
+  padding: 3px;
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-bevel-light),
+    inset -1px -1px 0 0 var(--win-bevel-dark),
+    4px 4px 0 0 rgba(0, 0, 0, 0.28);
+}
+
+.win31-titlebar {
+  background: var(--win-title-from);
+  border: 1px solid var(--win-title-border);
+  color: #ffffff;
+  transition: background-color 140ms ease;
+}
+
+.win31-titlebar--inactive {
+  background: var(--win-title-inactive);
+  color: var(--win-title-inactive-text);
+}
+
+.win31-window:hover .win31-titlebar--inactive,
+.win31-window:focus-within .win31-titlebar--inactive {
+  background: var(--win-title-from);
+  color: #ffffff;
+}
+
+.win31-control-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  background: var(--win-surface);
+  color: var(--win-text);
+  border: 1px solid var(--win-border);
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-btn-bevel-light),
+    inset -1px -1px 0 0 var(--win-btn-bevel-dark);
+}
+
+.win31-progress-fill {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--win-progress-fill) 0 8px,
+    transparent 8px 10px
+  );
+}
+
+.win31-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background: var(--win-surface);
+  color: var(--win-text);
+  font-family: var(--font-win-chrome);
+  font-size: 13px;
+  line-height: 1.2;
+  padding: 3px 10px;
+  border: 1px solid var(--win-border);
+  cursor: pointer;
+  user-select: none;
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-btn-bevel-light),
+    inset -1px -1px 0 0 var(--win-btn-bevel-dark),
+    inset -2px -2px 0 0 var(--win-btn-bevel-dark);
+  transition: background-color 100ms ease;
+}
+
+.win31-btn:hover {
+  background: var(--win-surface-hover);
+}
+
+.win31-btn:active,
+.win31-btn[aria-pressed="true"],
+.win31-btn.is-active {
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-btn-bevel-dark),
+    inset -1px -1px 0 0 var(--win-btn-bevel-light);
+  padding: 4px 9px 2px 11px;
+}
+
+.win31-btn:focus-visible,
+.win31-focus:focus-visible {
+  outline: 1px dotted var(--win-text);
+  outline-offset: -3px;
+}
+
+/* ── Centered Window Shell & Right-Docked Outline ────────────────────────── */
+
+.blog-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  max-width: 1180px;
+}
+
+.blog-aside-spacer,
+.blog-aside-col {
+  display: none;
+}
+
+.blog-toc-inline {
+  display: block;
+}
+
+@media (min-width: 1400px) {
+  .blog-shell--aside {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 1180px) minmax(240px, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .blog-shell--aside .blog-aside-spacer {
+    display: block;
+  }
+
+  .blog-shell--aside .blog-aside-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    justify-self: start;
+    width: 240px;
+  }
+
+  .blog-toc-inline {
+    display: none;
+  }
+}
+
+@media (min-width: 1640px) {
+  .blog-shell--aside {
+    grid-template-columns: minmax(264px, 1fr) minmax(0, 1180px) minmax(264px, 1fr);
+  }
+
+  .blog-shell--aside .blog-aside-col {
+    width: 264px;
+  }
+}
+
+[data-blog-desktop][data-expanded="true"] {
+  padding: 0 !important;
+}
+
+[data-blog-desktop][data-expanded="true"] .blog-shell {
+  max-width: none !important;
+}
+
+[data-blog-desktop][data-expanded="true"] .win31-window {
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-bevel-light),
+    inset -1px -1px 0 0 var(--win-bevel-dark);
+}
+
+@media (min-width: 1400px) {
+  [data-blog-desktop][data-expanded="true"] .blog-shell--aside {
+    grid-template-columns: minmax(0, 1fr) 264px;
+    gap: 6px;
+  }
+
+  [data-blog-desktop][data-expanded="true"] .blog-aside-spacer {
+    display: none;
+  }
+
+  [data-blog-desktop][data-expanded="true"] .blog-aside-col {
+    width: 264px;
+  }
+}
+
+[data-blog-desktop][data-expanded="true"] [data-article-body] {
+  max-width: 100ch;
+}
+
+/* ── Blog reading prose ──────────────────────────────────────────────────── */
+
+.blog-reading {
+  font-family: var(--font-blog-sans);
+  color: var(--win-doc-text);
+  font-size: 16.5px;
+  line-height: 1.8;
+  letter-spacing: 0.005em;
+  overflow-wrap: break-word;
+}
+
+:root[data-blog-font="mono"] .blog-reading {
+  font-family: var(--font-blog-mono);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.blog-prose > :first-child {
+  margin-top: 0;
+}
+
+.blog-prose > :last-child {
+  margin-bottom: 0;
+}
+
+.blog-prose h2 {
+  font-family: var(--font-blog-sans);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--win-doc-heading);
+  margin-top: 2.4rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--win-doc-border);
+  scroll-margin-top: 1.5rem;
+}
+
+.blog-prose h3 {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--win-doc-heading);
+  margin-top: 1.8rem;
+  margin-bottom: 0.65rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.blog-prose h4 {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--win-doc-heading);
+  margin-top: 1.4rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.blog-prose p {
+  margin-top: 0;
+  margin-bottom: 1.2rem;
+}
+
+.blog-prose a {
+  color: var(--win-accent-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 120ms ease;
+}
+
+.blog-prose a:hover {
+  color: var(--win-accent-cyan);
+}
+
+.blog-prose strong {
+  color: var(--win-doc-heading);
+  font-weight: 650;
+}
+
+.blog-prose ul,
+.blog-prose ol {
+  margin-top: 0.2rem;
+  margin-bottom: 1.25rem;
+  padding-left: 1.5rem;
+}
+
+.blog-prose ul {
+  list-style-type: square;
+}
+
+.blog-prose ol {
+  list-style-type: decimal;
+}
+
+.blog-prose li {
+  margin-bottom: 0.4rem;
+}
+
+.blog-prose li > ul,
+.blog-prose li > ol {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.blog-prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.85rem 1.15rem;
+  background: var(--win-doc-subtle);
+  border-left: 3px solid var(--win-accent-blue);
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-doc-border),
+    inset -1px -1px 0 0 var(--win-doc-border);
+  color: var(--win-doc-muted);
+}
+
+.blog-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.blog-prose hr {
+  border: 0;
+  height: 2px;
+  margin: 2rem 0;
+  background: linear-gradient(
+    to bottom,
+    var(--win-bevel-dark) 0 1px,
+    var(--win-bevel-light) 1px 2px
+  );
+}
+
+.blog-prose :not(pre) > code {
+  font-family: var(--font-blog-mono);
+  font-size: 0.875em;
+  padding: 0.14em 0.38em;
+  background: var(--win-doc-subtle);
+  border: 1px solid var(--win-doc-border);
+  color: var(--win-doc-heading);
+}
+
+.blog-prose .code-frame {
+  margin: 1.5rem 0;
+  background: var(--win-surface);
+  padding: 2px;
+  box-shadow:
+    inset 1px 1px 0 0 var(--win-bevel-dark),
+    inset -1px -1px 0 0 var(--win-bevel-light);
+}
+
+.blog-prose .code-frame-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 8px;
+  background: var(--win-surface);
+  color: var(--win-text);
+  font-family: var(--font-win-chrome);
+  font-size: 12px;
+  border-bottom: 1px solid var(--win-bevel-dark);
+}
+
+.blog-prose pre {
+  margin: 1.5rem 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  font-family: var(--font-blog-mono);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  background: var(--win-doc-subtle) !important;
+  border: 1px solid var(--win-doc-border);
+}
+
+.blog-prose .code-frame pre {
+  margin: 0;
+  border: 0;
+}
+
+.blog-prose pre code {
+  font-family: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* Shiki dual theme support */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .astro-code,
+  :root:not([data-theme="light"]) .astro-code span {
+    color: var(--shiki-dark);
+  }
+}
+
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark);
+}
+
+.blog-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.94rem;
+  border: 1px solid var(--win-doc-border);
+}
+
+.blog-prose th {
+  text-align: left;
+  font-family: var(--font-win-chrome);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.55rem 0.75rem;
+  background: var(--win-surface);
+  color: var(--win-text);
+  border: 1px solid var(--win-bevel-dark);
+}
+
+.blog-prose td {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--win-doc-border);
+  background: var(--win-doc-bg);
+}
+
+.blog-prose tr:nth-child(even) td {
+  background: var(--win-doc-subtle);
+}
+
+.blog-prose img {
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  display: block;
+  border: 2px solid var(--win-surface);
+  box-shadow:
+    0 0 0 1px var(--win-bevel-dark),
+    inset 1px 1px 0 0 var(--win-bevel-light);
+}
